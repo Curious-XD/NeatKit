@@ -1,0 +1,23 @@
+# Build outputs (publish zipped builds to GitHub Releases instead)
+dist/
+build/
+*.spec
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+
+# Personal local state & runtime data (never commit user history/undo logs)
+data/
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
