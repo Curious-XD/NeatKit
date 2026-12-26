@@ -26,7 +26,14 @@
 1. Open the **[Releases](../../releases)** tab and download the latest `NeatKit-v1.0.0-windows.zip`.
 2. **Important (Windows):** Right-click the downloaded `.zip` → **Properties** → check **Unblock** → **OK** *(this prevents Windows from blocking `Python.Runtime.dll` inside `_internal/` after extraction)*.
 3. Extract the folder anywhere and launch **`NeatKit.exe`**.
-4. If Windows SmartScreen displays *"Unknown publisher"* (normal for unsigned indie builds), click **More info → Run anyway**.
+
+### Why Does Windows SmartScreen Warn About "Unknown Publisher"?
+
+NeatKit is a free, open-source indie project and is **not code-signed** (trusted Windows code-signing certificates cost $70–$300+/year). Because of that, Windows SmartScreen shows *"Windows protected your PC / Unknown publisher"* on new unsigned `.exe` downloads — this is normal for small open-source apps and does **not** mean the app is unsafe.
+
+- To open it: click **More info → Run anyway**.
+- Prefer not to run a prebuilt `.exe`? Every line of code is public right here in this repo — you can inspect it and run from source with `python main.py` below.
+- NeatKit makes **zero external network calls** and processes files 100% locally on your PC.
 
 ---
 
