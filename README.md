@@ -24,8 +24,9 @@
 ## Download (Windows 10/11)
 
 1. Open the **[Releases](../../releases)** tab and download the latest `NeatKit-v1.0.0-windows.zip`.
-2. Extract the folder anywhere and launch **`NeatKit.exe`**.
-3. If Windows SmartScreen displays *"Unknown publisher"* (normal for unsigned indie builds), click **More info → Run anyway**.
+2. **Important (Windows):** Right-click the downloaded `.zip` → **Properties** → check **Unblock** → **OK** *(this prevents Windows from blocking `Python.Runtime.dll` inside `_internal/` after extraction)*.
+3. Extract the folder anywhere and launch **`NeatKit.exe`**.
+4. If Windows SmartScreen displays *"Unknown publisher"* (normal for unsigned indie builds), click **More info → Run anyway**.
 
 ---
 
