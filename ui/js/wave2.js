@@ -178,8 +178,22 @@
   el("df-apply-delete-btn").addEventListener("click", async function () {
     var toDelete = Object.keys(dfChoices).filter(function (p) { return dfChoices[p] === "delete"; });
     if (!toDelete.length) return toast("No files marked for deletion.");
+    var estKb = 0;
+    dfGroups.forEach(function (g) {
+      g.files.forEach(function (f) {
+        if (dfChoices[f.path] === "delete") estKb += (g.size_kb || 0);
+      });
+    });
+    var sizeLabel = estKb >= 1024 ? (estKb / 1024).toFixed(2) + " MB" : estKb.toFixed(1) + " KB";
+    var ok = confirm(
+      "Move " + toDelete.length + " selected duplicate file(s) (~" + sizeLabel + ") to the Windows Recycle Bin?\n\nYou can restore them from the Recycle Bin if needed."
+    );
+    if (!ok) return;
     var res = await api().delete_duplicates(toDelete);
     toast(res.message);
+    if (res.failed && res.failed.length) {
+      toast(res.failed.length + " file(s) could not be removed.", "error");
+    }
     if (res.ok) {
       var rescan = await api().scan_duplicates(dfFolder, el("df-recursive").checked);
       if (rescan.ok) {

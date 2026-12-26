@@ -10,7 +10,7 @@ from typing import Any
 
 import webview
 
-from core.registry import CATEGORIES, TOOLS, get_category_counts
+from core.registry import CATEGORIES, TOOLS, get_category_counts, get_tool
 from core.storage import get_focus_today, load_state, save_state
 from tools import (
     batch_replace,
@@ -78,6 +78,8 @@ class NeatKitAPI:
         }
 
     def toggle_favorite(self, tool_id: str) -> dict[str, Any]:
+        if not isinstance(tool_id, str) or get_tool(tool_id) is None:
+            return {"ok": False, "message": f"Unknown tool id: {tool_id}"}
         state = load_state()
         favs: list[str] = list(state.get("favorites", []))
         if tool_id in favs:
@@ -89,6 +91,8 @@ class NeatKitAPI:
         return {"ok": True, "favorites": favs}
 
     def toggle_hidden(self, tool_id: str) -> dict[str, Any]:
+        if not isinstance(tool_id, str) or get_tool(tool_id) is None:
+            return {"ok": False, "message": f"Unknown tool id: {tool_id}"}
         state = load_state()
         hidden: list[str] = list(state.get("hidden_tools", []))
         if tool_id in hidden:
@@ -107,14 +111,45 @@ class NeatKitAPI:
         save_state(state)
         return {"ok": True, "hidden_tools": []}
 
+    VALID_THEMES = ("obsidian", "obsidian_pro", "arctic_minimal", "frost", "sage")
+    VALID_LAUNCH_MODES = ("maximized", "fullscreen", "windowed", "remember")
+    VALID_WINDOW_MODES = ("maximized", "fullscreen", "windowed")
+    BOOL_SETTINGS = ("keep_undo_log", "strict_offline", "track_recent_tools")
+
     def update_setting(self, key: str, value: Any) -> dict[str, Any]:
+        if key == "theme":
+            if not isinstance(value, str) or value not in self.VALID_THEMES:
+                return {"ok": False, "message": f"Invalid theme '{value}'. Allowed: {', '.join(self.VALID_THEMES)}"}
+        elif key == "launch_mode":
+            if not isinstance(value, str) or value not in self.VALID_LAUNCH_MODES:
+                return {"ok": False, "message": f"Invalid launch mode '{value}'."}
+        elif key == "last_window_mode":
+            if not isinstance(value, str) or value not in self.VALID_WINDOW_MODES:
+                return {"ok": False, "message": f"Invalid window mode '{value}'."}
+        elif key in self.BOOL_SETTINGS:
+            if not isinstance(value, bool):
+                return {"ok": False, "message": f"Setting '{key}' must be a boolean (true/false)."}
+        elif key == "output_dir":
+            if not isinstance(value, str) or not value.strip():
+                return {"ok": False, "message": "Output directory must be a non-empty path string."}
+            try:
+                p = Path(value.strip())
+                if "\x00" in value:
+                    return {"ok": False, "message": "Output directory contains invalid characters."}
+                value = str(p)
+            except (TypeError, ValueError) as exc:
+                return {"ok": False, "message": f"Invalid output directory: {exc}"}
+        else:
+            return {"ok": False, "message": f"Unknown setting '{key}'."}
+
         state = load_state()
-        if key in ("output_dir", "keep_undo_log", "strict_offline", "track_recent_tools", "theme", "launch_mode", "last_window_mode"):
-            state["settings"][key] = value
-            save_state(state)
+        state["settings"][key] = value
+        save_state(state)
         return {"ok": True, "settings": state["settings"]}
 
     def record_recent_tool(self, tool_id: str) -> dict[str, Any]:
+        if not isinstance(tool_id, str) or get_tool(tool_id) is None:
+            return {"ok": False, "message": f"Unknown tool id: {tool_id}"}
         state = load_state()
         if not state["settings"].get("track_recent_tools", True):
             return {"ok": True, "recent_tools": state.get("recent_tools", [])[:8]}
@@ -275,6 +310,9 @@ class NeatKitAPI:
 
     def remove_empty_folders(self, folders: list[str]) -> dict[str, Any]:
         return empty_cleaner.remove_empty_folders(folders)
+
+    def restore_empty_folders(self, manifest_id: str = "") -> dict[str, Any]:
+        return empty_cleaner.restore_empty_folders(manifest_id)
 
     def strip_exif(self, file_paths: list[str]) -> dict[str, Any]:
         return exif_stripper.strip_exif(file_paths)

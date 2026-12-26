@@ -88,23 +88,98 @@ def scan_duplicates(folder_path: str, recursive: bool = True) -> dict[str, Any]:
     }
 
 
-def delete_duplicate_files(paths: list[str]) -> dict[str, Any]:
+def _move_to_recycle_bin(path: Path) -> tuple[bool, str]:
+    """Send file to Windows Recycle Bin using native SHFileOperationW (zero extra deps)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        import os
+
+        if os.name != "nt":
+            path.unlink()
+            return True, "unlink"
+
+        class SHFILEOPSTRUCTW(ctypes.Structure):
+            _fields_ = [
+                ("hwnd", wintypes.HWND),
+                ("wFunc", wintypes.UINT),
+                ("pFrom", wintypes.LPCWSTR),
+                ("pTo", wintypes.LPCWSTR),
+                ("fFlags", ctypes.c_ushort),
+                ("fAnyOperationsAborted", wintypes.BOOL),
+                ("hNameMappings", ctypes.c_void_p),
+                ("lpszProgressTitle", wintypes.LPCWSTR),
+            ]
+
+        FO_DELETE = 0x0003
+        FOF_ALLOWUNDO = 0x0040
+        FOF_NOCONFIRMATION = 0x0010
+        FOF_SILENT = 0x0004
+        FOF_NOERRORUI = 0x0400
+
+        op = SHFILEOPSTRUCTW()
+        op.wFunc = FO_DELETE
+        op.pFrom = str(path) + "\0\0"
+        op.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI
+        res = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+        if res == 0 and not op.fAnyOperationsAborted:
+            return True, "recycle_bin"
+        return False, f"Windows Recycle Bin returned code {res}"
+    except Exception as exc:
+        return False, str(exc)
+
+
+def delete_duplicate_files(paths: list[str], use_recycle_bin: bool = True) -> dict[str, Any]:
     deleted = 0
+    freed_bytes = 0
+    failed: list[dict[str, str]] = []
+    method_used = "recycle_bin" if use_recycle_bin else "unlink"
+
     for raw in paths:
         p = Path(raw)
-        if p.exists() and p.is_file():
+        if not p.exists() or not p.is_file():
+            failed.append({"path": str(raw), "error": "File not found"})
+            continue
+        try:
+            sz = p.stat().st_size
+        except OSError:
+            sz = 0
+        if use_recycle_bin:
+            ok, info = _move_to_recycle_bin(p)
+            if ok:
+                deleted += 1
+                freed_bytes += sz
+                method_used = info
+            else:
+                failed.append({"path": str(p), "error": info})
+        else:
             try:
                 p.unlink()
                 deleted += 1
-            except OSError:
-                pass
+                freed_bytes += sz
+            except OSError as exc:
+                failed.append({"path": str(p), "error": str(exc)})
+
+    freed_mb = round(freed_bytes / (1024 * 1024), 2)
     if deleted > 0:
+        label = "Moved to Recycle Bin" if method_used == "recycle_bin" else "Deleted"
         record_history(
             tool_id="duplicate_finder",
-            title=f"Removed {deleted} duplicate file{'s' if deleted != 1 else ''}",
-            subtitle="Duplicate File Finder · Freed disk space",
+            title=f"{label}: {deleted} duplicate file{'s' if deleted != 1 else ''}",
+            subtitle=f"Duplicate File Finder · Freed {freed_mb} MB",
             status="Completed",
             badge_type="green",
             files_count=deleted,
         )
-    return {"ok": deleted > 0, "deleted": deleted, "message": f"Deleted {deleted} duplicate file(s)."}
+    msg = f"{'Moved' if method_used == 'recycle_bin' else 'Deleted'} {deleted} duplicate file(s) ({freed_mb} MB)."
+    if failed:
+        msg += f" {len(failed)} failed."
+    return {
+        "ok": deleted > 0,
+        "deleted": deleted,
+        "freed_bytes": freed_bytes,
+        "freed_mb": freed_mb,
+        "method": method_used,
+        "failed": failed,
+        "message": msg,
+    }
