@@ -41,7 +41,7 @@ NeatKit is a free, open-source indie project and is **not code-signed** (trusted
 
 ```powershell
 # Clone repository
-git clone https://github.com/YOUR-USERNAME/NeatKit.git
+git clone https://github.com/Curious-XD/NeatKit.git
 cd NeatKit
 
 # Install dependencies
