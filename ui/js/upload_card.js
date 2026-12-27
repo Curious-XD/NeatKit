@@ -14,6 +14,11 @@
     duplicate_finder: { title: "Select a Folder to Scan", formats: ["FOLDER", "ALL FILES", "SHA-256"] },
     desktop_organizer: { title: "Scan Your Desktop", formats: ["DESKTOP", "SHORTCUTS", "FILES"] },
   };
+  var FOLDER_ONLY_TOOLS = {
+    folder_organizer: true,
+    duplicate_finder: true,
+    desktop_organizer: true,
+  };
 
   function api() { return window.pywebview && window.pywebview.api ? window.pywebview.api : null; }
   function notify(msg, type) {
@@ -73,6 +78,8 @@
     // Preserve the existing text status block & existing button row (keeps all IDs/listeners!)
     var existingText = dropBar.querySelector(":scope > div:first-child");
     var existingBtnRow = dropBar.querySelector(":scope > .btn-row");
+    var directButtons = dropBar.querySelectorAll(":scope > button");
+    var isFolderOnly = !!FOLDER_ONLY_TOOLS[toolId];
 
     dropBar.classList.add("ufc-unified");
     dropBar.setAttribute("tabindex", "0");
@@ -104,16 +111,20 @@
       inner.appendChild(fallbackSub);
     }
 
-    // Unified action pills row (existing buttons + Paste Files + Drag & Drop)
+    // Unified action pills row (only show Paste / Drag & Drop for file-based tools, never folder scanners)
     var actions = existingBtnRow || document.createElement("div");
     actions.classList.add("ufc-pill-row");
-    if (!existingBtnRow) actions.classList.add("btn-row");
+    if (!existingBtnRow) {
+      actions.classList.add("btn-row");
+      // Safety net: preserve any direct <button> children so IDs/listeners are never lost
+      directButtons.forEach(function (btn) { actions.appendChild(btn); });
+    }
 
     var pasteBtn = document.createElement("button");
     pasteBtn.type = "button";
     pasteBtn.className = "btn btn-light btn-sm ufc-pill-btn";
     pasteBtn.textContent = "Paste Files";
-    actions.appendChild(pasteBtn);
+    if (!isFolderOnly) actions.appendChild(pasteBtn);
 
     var dragHintBtn = document.createElement("button");
     dragHintBtn.type = "button";
@@ -123,7 +134,7 @@
       dropBar.focus();
       notify("Drag & drop files directly onto this box!");
     });
-    actions.appendChild(dragHintBtn);
+    if (!isFolderOnly) actions.appendChild(dragHintBtn);
 
     inner.appendChild(actions);
 
@@ -322,6 +333,10 @@
     dropBar.addEventListener("drop", function (ev) {
       var dt = ev.dataTransfer;
       if (!dt) return;
+      if (isFolderOnly) {
+        notify("Click Select Folder to choose a folder from your device.", "info");
+        return;
+      }
       if (dt.items && dt.items.length) {
         var gotFolder = false;
         for (var i = 0; i < dt.items.length; i++) {
