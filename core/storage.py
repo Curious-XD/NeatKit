@@ -36,6 +36,7 @@ def _default_state() -> dict[str, Any]:
             "keep_undo_log": True,
             "strict_offline": True,
             "track_recent_tools": True,
+            "onboarding_completed": False,
             "theme": "obsidian",
             "launch_mode": "maximized",
             "last_window_mode": "maximized",
@@ -100,7 +101,7 @@ def _validate_state(raw: Any) -> dict[str, Any]:
     else:
         merged = dict(defaults["settings"])
         for skey, sval in state["settings"].items():
-            if skey in ("keep_undo_log", "strict_offline", "track_recent_tools"):
+            if skey in ("keep_undo_log", "strict_offline", "track_recent_tools", "onboarding_completed"):
                 merged[skey] = sval if isinstance(sval, bool) else defaults["settings"][skey]
             elif skey in ("output_dir", "theme", "launch_mode", "last_window_mode"):
                 merged[skey] = sval if isinstance(sval, str) and sval.strip() else defaults["settings"][skey]

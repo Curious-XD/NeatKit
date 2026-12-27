@@ -621,14 +621,14 @@ body[data-theme="frost"] .sidebar.has-glider .nav-btn.active {
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
-  z-index: 90;
+  z-index: 220;
   padding: 6px 11px;
   border-radius: 9px;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: #f8fafc;
-  background: rgba(20, 22, 28, 0.86);
+  background: rgba(20, 22, 28, 0.92);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
@@ -643,6 +643,47 @@ body[data-theme="frost"] .sidebar.has-glider .nav-btn.active {
 [data-tip].tip-bottom::after {
   bottom: auto;
   top: calc(100% + 9px);
+}
+
+/* Keep topbar tooltips strictly BELOW & inside the right edge — never clipped! */
+.topbar {
+  position: relative;
+  z-index: 50;
+}
+
+.top-right [data-tip]::after {
+  left: auto;
+  right: 0;
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform: translateY(4px) scale(0.96);
+}
+
+.top-right [data-tip]:hover::after {
+  transform: translateY(0) scale(1);
+}
+
+.btn-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+body[data-theme="obsidian_pro"] .btn-danger {
+  background: rgba(239, 98, 98, 0.16);
+  color: #ef6262;
+  border-color: rgba(239, 98, 98, 0.35);
+}
+
+body[data-theme="obsidian_pro"] .btn-danger:hover {
+  background: #ef6262;
+  color: #111214;
 }
 
 .btn-sm {

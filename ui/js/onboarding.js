@@ -189,12 +189,38 @@
     var modal = el("ob-modal");
     if (modal) modal.classList.remove("open");
     try { localStorage.setItem(STORAGE_DONE, "1"); } catch (e) {}
+    if (api() && typeof api().update_setting === "function") {
+      try { api().update_setting("onboarding_completed", true); } catch (e) {}
+    }
     if (goTools) {
       var toolsBtn = document.querySelector('.nav-btn[data-view="tools"]');
       if (toolsBtn) toolsBtn.click();
     } else {
       var homeBtn = document.querySelector('.nav-btn[data-view="home"]');
       if (homeBtn) homeBtn.click();
+    }
+  }
+
+  var autoChecked = false;
+  async function checkFirstLaunch() {
+    if (autoChecked) return;
+    autoChecked = true;
+    var a = api();
+    if (a && typeof a.get_bootstrap === "function") {
+      try {
+        var data = await a.get_bootstrap();
+        var doneInState = data && data.settings && data.settings.onboarding_completed === true;
+        if (!doneInState) {
+          setTimeout(function () { open(0); }, 250);
+        }
+        return;
+      } catch (e) {}
+    }
+    // Fallback when previewing HTML without pywebview
+    var doneLocal = false;
+    try { doneLocal = localStorage.getItem(STORAGE_DONE) === "1"; } catch (e) {}
+    if (!doneLocal) {
+      setTimeout(function () { open(0); }, 250);
     }
   }
 
@@ -217,11 +243,12 @@
       el("pref-replay-onboarding-btn").addEventListener("click", function () { open(0); });
     }
 
-    // Show automatically once on first launch (and once for user inspection!)
-    var done = false;
-    try { done = localStorage.getItem(STORAGE_DONE) === "1"; } catch (e) {}
-    if (!done) {
-      setTimeout(function () { open(0); }, 250);
+    // Wait for pywebview API so onboarding_completed is read reliably from state.json
+    if (api()) {
+      checkFirstLaunch();
+    } else {
+      window.addEventListener("pywebviewready", checkFirstLaunch, { once: true });
+      setTimeout(checkFirstLaunch, 1200);
     }
   }
 

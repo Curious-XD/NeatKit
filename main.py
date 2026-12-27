@@ -114,7 +114,7 @@ class NeatKitAPI:
     VALID_THEMES = ("obsidian", "obsidian_pro", "arctic_minimal", "frost", "sage")
     VALID_LAUNCH_MODES = ("maximized", "fullscreen", "windowed", "remember")
     VALID_WINDOW_MODES = ("maximized", "fullscreen", "windowed")
-    BOOL_SETTINGS = ("keep_undo_log", "strict_offline", "track_recent_tools")
+    BOOL_SETTINGS = ("keep_undo_log", "strict_offline", "track_recent_tools", "onboarding_completed")
 
     def update_setting(self, key: str, value: Any) -> dict[str, Any]:
         if key == "theme":
@@ -486,6 +486,45 @@ class NeatKitAPI:
     def toggle_fullscreen(self) -> dict[str, Any]:
         cur = getattr(self, "_window_mode", "maximized")
         return self.set_window_mode("maximized" if cur == "fullscreen" else "fullscreen")
+
+    def uninstall_neatkit(self, remove_data: bool = True) -> dict[str, Any]:
+        """Remove local saved data and (when running as frozen EXE) schedule folder removal on exit."""
+        import shutil
+        from core.storage import DATA_DIR
+
+        if not getattr(sys, "frozen", False):
+            # Dev / source mode safety: never delete the user's source code repo!
+            return {
+                "ok": False,
+                "is_dev": True,
+                "message": "You're running NeatKit from source code. To uninstall, just close it and delete this folder (and data/ if desired).",
+            }
+
+        exe_dir = Path(sys.executable).resolve().parent
+        # Safety check: never delete root/system/home directories
+        if len(exe_dir.parts) <= 2 or exe_dir == Path.home():
+            return {"ok": False, "message": "Refusing to remove an unsafe directory path."}
+
+        data_dir = Path(DATA_DIR).resolve()
+        if remove_data and data_dir.exists():
+            try:
+                shutil.rmtree(data_dir, ignore_errors=True)
+            except OSError:
+                pass
+
+        # Spawn detached Windows cmd to remove the extracted EXE folder after NeatKit exits
+        try:
+            cmd = f'timeout /t 2 /nobreak >nul & rmdir /s /q "{exe_dir}"'
+            subprocess.Popen(
+                ["cmd.exe", "/c", cmd],
+                creationflags=0x00000008 | 0x08000000,  # DETACHED_PROCESS | CREATE_NO_WINDOW
+                close_fds=True,
+            )
+            if self._window:
+                self._window.destroy()
+            return {"ok": True, "message": "Uninstalling NeatKit..."}
+        except Exception as exc:
+            return {"ok": False, "message": f"Could not complete uninstall: {exc}"}
 
     def minimize_window(self) -> dict[str, Any]:
         if not self._window:

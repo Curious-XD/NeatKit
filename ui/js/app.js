@@ -1733,6 +1733,21 @@
     });
   }
 
+  if (el("uninstall-neatkit-btn")) {
+    el("uninstall-neatkit-btn").addEventListener("click", async function () {
+      var ok = confirm(
+        "Are you sure you want to uninstall NeatKit?\n\nThis will close NeatKit, delete its application folder, and clear saved settings/history in %APPDATA%\\NeatKit.\n\n(Your personal documents and processed output files will NOT be deleted.)"
+      );
+      if (!ok) return;
+      if (!api() || typeof api().uninstall_neatkit !== "function") {
+        toast("To uninstall, close NeatKit and delete its folder.");
+        return;
+      }
+      var res = await api().uninstall_neatkit(true);
+      if (res && !res.ok) toast(res.message || "Could not uninstall automatically.", "error");
+    });
+  }
+
   // Launch Behaviour & Live Native Window Mode Controls
   document.querySelectorAll("[data-launch-mode]").forEach(function (btn) {
     btn.addEventListener("click", async function () {
