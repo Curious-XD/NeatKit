@@ -58,7 +58,7 @@ class NeatKitAPI:
         state = load_state()
         return {
             "app_name": "NeatKit",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "tools": TOOLS,
             "categories": CATEGORIES,
             "category_counts": get_category_counts(),

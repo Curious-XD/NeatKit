@@ -16,7 +16,7 @@
     toolsRendered: false,
     toolsDirty: false,
     historyFilter: "all",
-    currentViewId: "home",
+    currentViewId: "dashboard",
     scrollMemory: {},
     cmdSelectedIdx: 0,
     cmdMatches: [],
@@ -235,6 +235,7 @@
 
   // --- Navigation ---
   function showView(viewId) {
+    if (viewId === "home" || viewId === "tools") viewId = "dashboard";
     var canvasEl = document.querySelector(".canvas");
     if (canvasEl && state.currentViewId) {
       state.scrollMemory[state.currentViewId] = canvasEl.scrollTop;
@@ -251,12 +252,13 @@
     for (var j = 0; j < views.length; j++) {
       views[j].classList.remove("active");
     }
-    if (viewId === "tools") {
+    if (viewId === "dashboard") {
       if (!state.toolsRendered || state.toolsDirty) {
         renderTools();
         state.toolsRendered = true;
         state.toolsDirty = false;
       }
+      renderHome();
     }
     if (viewId === "favorites") renderFavorites();
     var contextPill = el("top-context-pill");
@@ -287,7 +289,7 @@
     }
 
     if (targetView) {
-      var skipStagger = (viewId === "tools" && state.toolsRendered && !state.toolsDirty && (state.scrollMemory[viewId] || 0) > 0);
+      var skipStagger = (viewId === "dashboard" && state.toolsRendered && !state.toolsDirty && (state.scrollMemory[viewId] || 0) > 0);
       targetView.classList.toggle("instant-return", skipStagger);
       if (!skipStagger) {
         void targetView.offsetWidth;
@@ -443,6 +445,9 @@
 
     el("nav-fav-count").textContent = String(state.favorites.filter(function (id) { return state.hiddenTools.indexOf(id) === -1; }).length);
 
+    // Unified Dashboard mode: home KPI/donut section was removed
+    if (!el("kpi-ready")) return;
+
     // KPI #1: Ready Tools (actual ready / total registered)
     var readyPct = totalTools ? Math.round((readyTools.length / totalTools) * 100) : 0;
     el("kpi-ready").textContent = readyTools.length + " / " + totalTools;
@@ -551,7 +556,7 @@
         document.querySelectorAll("[data-tools-mode]").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-tools-mode") === "category");
         });
-        showView("tools");
+        showView("dashboard");
         setTimeout(function () {
           var cards = document.querySelectorAll("#tools-container .white-card .wc-title");
           for (var i = 0; i < cards.length; i++) {
@@ -626,7 +631,7 @@
         document.querySelectorAll("[data-tools-mode]").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-tools-mode") === "coming_soon");
         });
-        showView("tools");
+        showView("dashboard");
       });
     }
   }
@@ -643,7 +648,12 @@
 
     var iconTile = document.createElement("div");
     iconTile.className = "fc-icon-tile";
-    iconTile.textContent = tool.short;
+    if (window.NeatKitIcons && window.NeatKitIcons.has(tool.id)) {
+      iconTile.innerHTML = window.NeatKitIcons.get(tool.id, tool.short);
+      iconTile.classList.add("has-svg");
+    } else {
+      iconTile.textContent = tool.short;
+    }
     hero.appendChild(iconTile);
 
     var heroBody = document.createElement("div");
@@ -713,11 +723,8 @@
     var capsule = document.createElement("div");
     capsule.className = "fc-meta-capsule";
     capsule.innerHTML =
-      '<span class="fc-meta-item"><span class="fc-meta-bolt">⚡</span>' +
-      (isReady ? "100% Offline" : "Coming Soon") +
-      '</span><span class="fc-meta-sep"></span><span class="fc-meta-item">' +
-      escapeHtml(tool.category) +
-      "</span>";
+      '<span class="fc-cat-dot" aria-hidden="true"></span>' +
+      '<span class="fc-cat-label">' + escapeHtml(tool.category) + "</span>";
 
     var pill = document.createElement("span");
     pill.className = "fc-pill";
@@ -1016,7 +1023,8 @@
     renderSettings();
     renderHiddenTools();
     renderFocusList();
-    if (el("view-tools").classList.contains("active")) renderTools();
+    var dashView = el("view-dashboard");
+    if (dashView && dashView.classList.contains("active")) renderTools();
     if (el("view-favorites").classList.contains("active")) renderFavorites();
     if (el("view-history").classList.contains("active")) renderHistory();
     if (el("view-analytics") && el("view-analytics").classList.contains("active")) renderAnalytics();
@@ -1260,7 +1268,7 @@
     });
 
     el("open-cmd-btn").addEventListener("click", openCmd);
-    el("home-quick-launch").addEventListener("click", openCmd);
+    if (el("home-quick-launch")) el("home-quick-launch").addEventListener("click", openCmd);
     el("cmd-modal").addEventListener("click", function (ev) {
       if (ev.target === el("cmd-modal")) closeCmd();
     });
@@ -1661,6 +1669,32 @@
     });
   }
 
+  function upgradeBackButtons() {
+    document.querySelectorAll('section.view .canvas-head').forEach(function (head) {
+      var backBtn = head.querySelector('button[data-go="dashboard"]');
+      if (!backBtn || backBtn.classList.contains("btn-back-arrow")) return;
+      var txt = (backBtn.textContent || "").trim();
+      if (txt.indexOf("Dashboard") === -1) return; // keep "+ Add Pins" etc. untouched
+
+      var titleBlock = head.querySelector(":scope > div:first-child");
+      if (!titleBlock) return;
+
+      // Turn into compact arrow-only button
+      backBtn.textContent = "←";
+      backBtn.classList.remove("btn-sm");
+      backBtn.classList.add("btn-back-arrow");
+      backBtn.setAttribute("title", "Back to Dashboard");
+      backBtn.setAttribute("aria-label", "Back to Dashboard");
+
+      var leftWrap = document.createElement("div");
+      leftWrap.className = "tool-head-left";
+      head.insertBefore(leftWrap, titleBlock);
+      leftWrap.appendChild(backBtn);
+      leftWrap.appendChild(titleBlock);
+    });
+  }
+
+  upgradeBackButtons();
   bindEvents();
   initNavGlider();
   initSegGliders();
@@ -1691,7 +1725,7 @@
     document.querySelectorAll("[data-tools-mode]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-tools-mode") === "category");
     });
-    showView("tools");
+    showView("dashboard");
   });
   bindKpiCard("kpi-card-files", function () {
     state.historyFilter = "files";

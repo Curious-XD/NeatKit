@@ -15,11 +15,8 @@
           <span class="brand-name">NeatKit</span>
         </div>
 
-        <button class="nav-btn active" type="button" data-view="home">
-          <span class="nav-ico">⌂</span>Home
-        </button>
-        <button class="nav-btn" type="button" data-view="tools">
-          <span class="nav-ico">▦</span>Tools
+        <button class="nav-btn active" type="button" data-view="dashboard">
+          <span class="nav-ico">▦</span>Dashboard
           <span class="nav-count" id="nav-tools-count">35</span>
         </button>
         <button class="nav-btn" type="button" data-view="favorites">
@@ -37,7 +34,7 @@
           <div class="promo-icon">🔒</div>
           <h4>100% Local App</h4>
           <p>Zero uploads, zero login, runs offline on Windows.</p>
-          <button class="ver-btn" type="button" id="open-about-btn">v1.0 · About →</button>
+          <button class="ver-btn" type="button" id="open-about-btn">v1.1.0 · About →</button>
         </div>
       </aside>
 
@@ -49,139 +46,32 @@
             <span class="kbd">Ctrl+K</span>
           </button>
           <div class="top-right">
-            <span class="top-context" id="top-context-pill" aria-live="polite">Home</span>
+            <span class="top-context" id="top-context-pill" aria-live="polite">Dashboard</span>
             <button class="top-chip tip-bottom" type="button" id="rail-toggle-btn" aria-label="Toggle compact sidebar" data-tip="Expand / collapse sidebar">⇔ Rail</button>
             <div class="top-chip tip-bottom" data-tip="Zero uploads · runs locally on Windows"><span class="online-dot"></span>Offline Ready</div>
           </div>
         </div>
 
         <main class="canvas">
-          <!-- ================= HOME ================= -->
-          <section class="view active" id="view-home">
+          <!-- ================= DASHBOARD (UNIFIED 4x1:1 GRID) ================= -->
+          <section class="view active" id="view-dashboard">
             <div class="canvas-head">
               <div>
-                <h2>NeatKit Dashboard</h2>
-                <p>Your favorites, recent local tasks, and daily tools in one fast offline window.</p>
+                <h2>Dashboard</h2>
+                <p>All offline tools in one compact 6-column workspace. Star favorites or click − to hide.</p>
               </div>
-              <div class="head-right-group">
+              <div class="head-right-group" style="gap:10px;flex-wrap:nowrap;">
+                <input class="input tools-filter-input" id="tools-filter-input" placeholder="Filter tools..." autocomplete="off" style="width:200px;" />
+                <div class="seg-tabs">
+                  <button class="seg-tab active" type="button" data-tools-mode="category">By Category</button>
+                  <button class="seg-tab" type="button" data-tools-mode="coming_soon">Coming Soon</button>
+                </div>
                 <div class="date-flash-card" id="home-date-card" aria-label="Current date">
                   <div class="dfc-day-num" id="dfc-date">--</div>
                   <div class="dfc-meta">
                     <div class="dfc-weekday" id="dfc-day">---</div>
                     <div class="dfc-month-year" id="dfc-month-year">--- ----</div>
                   </div>
-                </div>
-                <button class="btn btn-dark" type="button" id="home-quick-launch" data-tip="Open Ctrl+K tool launcher">+ Quick Launch</button>
-              </div>
-            </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-card dark kpi-link" id="kpi-card-ready" role="button" tabindex="0" aria-label="Open available ready tools">
-                <div class="kpi-top"><div class="kpi-ico" style="background:rgba(245,158,11,0.16);color:var(--amber);">⚡</div><div class="kpi-top-right"><span class="kpi-pct" id="kpi-ready-pct">97%</span><span class="kpi-arrow" aria-hidden="true">→</span></div></div>
-                <div class="kpi-label">Ready Tools</div>
-                <div class="kpi-val" id="kpi-ready">35 / 36</div>
-                <div class="kpi-track"><div class="kpi-fill" id="kpi-ready-bar" style="width:97%;"></div></div>
-                <div class="kpi-sub" id="kpi-ready-sub">Loading inventory...</div>
-              </div>
-
-              <div class="kpi-card kpi-link" id="kpi-card-files" role="button" tabindex="0" aria-label="View file processing history">
-                <div class="kpi-top"><div class="kpi-ico" style="background:var(--peach-bg);color:var(--peach-ink);">📁</div><span class="kpi-arrow" aria-hidden="true">→</span></div>
-                <div class="kpi-label">Files Processed</div>
-                <div class="kpi-val" id="kpi-files">0</div>
-                <div class="kpi-sub" id="kpi-files-sub">0 tasks logged</div>
-              </div>
-
-              <div class="kpi-card kpi-link" id="kpi-card-focus" role="button" tabindex="0" aria-label="Open daily usage and focus analytics">
-                <div class="kpi-top"><div class="kpi-ico" style="background:var(--blue-bg);color:var(--blue-ink);">⏱</div><div class="kpi-top-right"><span class="kpi-pct kpi-pct-light" id="kpi-focus-pct">0%</span><span class="kpi-arrow" aria-hidden="true">→</span></div></div>
-                <div class="kpi-label">Focus Today</div>
-                <div class="kpi-val" id="kpi-focus">0m</div>
-                <div class="kpi-track kpi-track-light"><div class="kpi-fill kpi-fill-blue" id="kpi-focus-bar" style="width:0%;"></div></div>
-                <div class="kpi-sub" id="kpi-focus-sub">0 sessions · 60m goal</div>
-              </div>
-
-              <div class="kpi-card kpi-link" id="kpi-card-privacy" role="button" tabindex="0" aria-label="Open privacy and local storage details">
-                <div class="kpi-top"><div class="kpi-ico" style="background:var(--green-bg);color:var(--green-ink);">🔒</div><span class="kpi-arrow" aria-hidden="true">→</span></div>
-                <div class="kpi-label">Cloud Uploads</div>
-                <div class="kpi-val">0 KB</div>
-                <div class="kpi-sub" id="kpi-privacy-sub">Verified local · offline</div>
-              </div>
-            </div>
-
-            <div class="white-card" id="home-recent-tools-card" style="display:none;">
-              <div class="wc-head">
-                <div>
-                  <div class="wc-title">Recently Used</div>
-                  <div class="wc-sub">Pick up right where you left off</div>
-                </div>
-                <button class="btn btn-light btn-sm" type="button" data-go="tools">All Tools →</button>
-              </div>
-              <div class="recent-grid" id="home-recent-tools"></div>
-            </div>
-
-            <div class="mid-grid">
-              <div class="white-card">
-                <div class="wc-head">
-                  <div>
-                    <div class="wc-title">Pinned Favorites</div>
-                    <div class="wc-sub">Quick-launch your everyday tools</div>
-                  </div>
-                  <button class="btn btn-light btn-sm" type="button" data-go="tools">Browse All →</button>
-                </div>
-                <div class="two-col" id="home-fav-grid"></div>
-              </div>
-
-              <div class="white-card">
-                <div class="wc-head">
-                  <div>
-                    <div class="wc-title">Tools by Category</div>
-                    <div class="wc-sub" id="category-subtitle">Loading categories...</div>
-                  </div>
-                </div>
-                <div class="ring-wrap">
-                  <div class="donut" id="category-donut"><div class="donut-hole"><strong id="donut-total">0</strong><span>Registered</span></div></div>
-                  <div class="legend" id="category-legend"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="bot-grid">
-              <div class="white-card">
-                <div class="wc-head">
-                  <div>
-                    <div class="wc-title">Recent Activity</div>
-                    <div class="wc-sub">Latest local tasks</div>
-                  </div>
-                  <button class="btn btn-light btn-sm" type="button" data-go="history">Open History →</button>
-                </div>
-                <div id="home-recent-list"></div>
-              </div>
-
-              <div class="white-card" id="home-roadmap-card">
-                <div class="wc-head">
-                  <div>
-                    <div class="wc-title">Roadmap &amp; Status</div>
-                    <div class="wc-sub" id="roadmap-sub">Live tool availability</div>
-                  </div>
-                  <button class="btn btn-light btn-sm" type="button" id="home-roadmap-btn">Coming Soon →</button>
-                </div>
-                <div id="home-roadmap-waves"></div>
-                <div id="home-roadmap-planned"></div>
-              </div>
-            </div>
-          </section>
-
-          <!-- ================= TOOLS ================= -->
-          <section class="view" id="view-tools">
-            <div class="canvas-head">
-              <div>
-                <h2>Tools Library</h2>
-                <p>Browse active tools by category or check what's coming soon. Star favorites or click − to hide.</p>
-              </div>
-              <div class="btn-row">
-                <input class="input tools-filter-input" id="tools-filter-input" placeholder="Filter tools..." autocomplete="off" />
-                <div class="seg-tabs">
-                  <button class="seg-tab active" type="button" data-tools-mode="category">By Category</button>
-                  <button class="seg-tab" type="button" data-tools-mode="coming_soon">Coming Soon</button>
                 </div>
               </div>
             </div>
@@ -195,7 +85,7 @@
                 <h2>Favorites</h2>
                 <p>One-click screen for the tools you pin most often.</p>
               </div>
-              <button class="btn btn-light" type="button" data-go="tools">+ Add Pins</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">+ Add Pins</button>
             </div>
             <div class="three-col" id="favorites-grid"></div>
           </section>
@@ -227,7 +117,7 @@
                 <p>Real usage analytics computed strictly from your local NeatKit session log.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="home">← Dashboard</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="analytics-open-timer">Open Focus Timer →</button>
               </div>
             </div>
@@ -256,7 +146,7 @@
                 <p>Verified offline processing status and local application storage controls.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="home">← Dashboard</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark" type="button" id="privacy-open-settings">Privacy Settings →</button>
               </div>
             </div>
@@ -425,7 +315,7 @@
                   <div class="brand-mark" style="width:40px;height:40px;font-size:18px;">N</div>
                   <div>
                     <div class="wc-title" style="font-size:18px;">NeatKit Desktop</div>
-                    <div class="wc-sub">Version 1.0.1 · Windows 10/11</div>
+                    <div class="wc-sub">Version 1.1.0 · Windows 10/11</div>
                   </div>
                 </div>
                 <span class="status-pill sp-green">100% Offline</span>
@@ -466,7 +356,7 @@
                 <p>Clean Desktop clutter safely with per-item Keep / Move controls, 1-click Undo, and Zone Wallpaper maker.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="do-undo-btn">Undo Last Organize</button>
                 <div class="seg-tabs">
                   <button class="seg-tab active" type="button" data-do-mode="clean">Clean &amp; Sort</button>
@@ -544,7 +434,7 @@
                 </div>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light btn-sm" type="button" data-go="tools">← Back to Tools</button>
+                <button class="btn btn-light btn-sm" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light btn-sm" type="button" id="rn-undo-btn" data-tip="Restore previous filenames">↺ Undo Last Batch</button>
               </div>
             </div>
@@ -678,7 +568,7 @@
                 <p>Compress photos to exact KB limits for college/exam/job forms without uploading.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="img-run-btn">Compress Images →</button>
               </div>
             </div>
@@ -735,7 +625,7 @@
                 <p>Combine PDFs or extract exact pages completely offline.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <div class="seg-tabs">
                   <button class="seg-tab active" type="button" data-pdf-mode="merge">Merge PDFs</button>
                   <button class="seg-tab" type="button" data-pdf-mode="split">Split / Extract</button>
@@ -780,7 +670,7 @@
                 <p>Fix broken PDF copy-paste text, extra spaces, duplicates, and case instantly.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="tx-copy-btn">Copy Text</button>
                 <button class="btn btn-light" type="button" id="tx-clear-btn">Clear</button>
               </div>
@@ -814,7 +704,7 @@
                 <p>Accurate offline Pomodoro timer with tasks, smart breaks, and real study analytics.</p>
               </div>
               <div class="btn-row">
-                <button class="btn btn-light btn-sm" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light btn-sm" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light btn-sm" type="button" id="fw-focus-mode-btn">⛶ Focus Mode</button>
               </div>
             </div>
@@ -975,7 +865,7 @@
                 <h2>CSV / JSON Tool</h2>
                 <p>Convert between CSV and JSON, validate formatting, and preview rows locally.</p>
               </div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
 
             <div class="white-card">
@@ -1003,7 +893,7 @@
             <div class="canvas-head">
               <div><h2>Smart Folder Organizer</h2><p>Sort loose files into Images, PDFs, Documents, Code, Videos, etc. with 1-click Undo.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="fo-undo-btn">Undo Last Organize</button>
                 <button class="btn btn-amber" type="button" id="fo-run-btn">Organize Folder →</button>
               </div>
@@ -1025,7 +915,7 @@
             <div class="canvas-head">
               <div><h2>Duplicate File Finder</h2><p>Find exact duplicates safely using SHA-256 checksums.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="df-scan-btn">Scan Folder →</button>
               </div>
             </div>
@@ -1057,7 +947,7 @@
             <div class="canvas-head">
               <div><h2>Screenshot Redactor</h2><p>Paste (Ctrl+V) or load an image, drag black-out boxes over private info, and save locally.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="sr-undo-btn">Undo Box</button>
                 <button class="btn btn-light" type="button" id="sr-clear-btn">Clear</button>
                 <button class="btn btn-amber" type="button" id="sr-save-btn">Save PNG →</button>
@@ -1080,7 +970,7 @@
             <div class="canvas-head">
               <div><h2>Images to Single PDF</h2><p>Turn photos, scans, or notes into one clean printable PDF locally.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="ip-run-btn">Create PDF →</button>
               </div>
             </div>
@@ -1102,7 +992,7 @@
             <div class="canvas-head">
               <div><h2>PDF Page Rotator</h2><p>Fix sideways or upside-down scans without uploading them.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="pr-run-btn">Rotate &amp; Save →</button>
               </div>
             </div>
@@ -1123,7 +1013,7 @@
             <div class="canvas-head">
               <div><h2>PDF Text Extractor</h2><p>Pull clean plain text from PDFs locally for quick notes or searching.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="pe-copy-btn">Copy Text</button>
                 <button class="btn btn-dark" type="button" id="pe-pick-btn">+ Pick PDF</button>
               </div>
@@ -1139,7 +1029,7 @@
             <div class="canvas-head">
               <div><h2>Subtitle (.srt / .vtt) Cleaner</h2><p>Strip timestamps, indices, and tags into clean readable study notes.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="st-copy-btn">Copy Clean Notes</button>
                 <button class="btn btn-amber" type="button" id="st-run-btn">Clean Subtitles →</button>
               </div>
@@ -1161,7 +1051,7 @@
             <div class="canvas-head">
               <div><h2>Word &amp; Reading Counter</h2><p>Live words, characters, sentences, paragraphs, and reading time.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-light" type="button" id="wc-clear-btn">Clear</button>
               </div>
             </div>
@@ -1180,7 +1070,7 @@
           <section class="view" id="view-tool-gpa_calculator">
             <div class="canvas-head">
               <div><h2>Percentage &amp; GPA Calculator</h2><p>Quick percentage, discount/GST, and target marks calculator.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="two-col">
               <div class="white-card">
@@ -1209,7 +1099,7 @@
           <section class="view" id="view-tool-unit_converter">
             <div class="canvas-head">
               <div><h2>Unit &amp; Data Converter</h2><p>Fast offline conversion for length, weight, temperature, and storage sizes.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr 1fr;">
@@ -1227,7 +1117,7 @@
             <div class="canvas-head">
               <div><h2>Offline QR Generator</h2><p>Create clean QR PNGs for links, text, or Wi-Fi without any online tracker.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="qr-run-btn">Generate &amp; Save QR →</button>
               </div>
             </div>
@@ -1248,7 +1138,7 @@
             <div class="canvas-head">
               <div><h2>File Hash Verifier</h2><p>Compute SHA-256 and MD5 checksums to verify downloaded files locally.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark" type="button" id="hv-pick-btn">+ Pick File</button>
               </div>
             </div>
@@ -1263,7 +1153,7 @@
             <div class="canvas-head">
               <div><h2>Empty Folder Cleaner</h2><p>Scan a directory and safely remove leftover empty subfolders.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark" type="button" id="ec-pick-btn">+ Pick Folder</button>
                 <button class="btn btn-amber" type="button" id="ec-clean-btn">Remove Empty →</button>
               </div>
@@ -1279,7 +1169,7 @@
             <div class="canvas-head">
               <div><h2>Metadata (EXIF) Stripper</h2><p>Save clean photo copies with hidden GPS location &amp; camera info removed.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark" type="button" id="ex-pick-btn">+ Pick Images</button>
                 <button class="btn btn-amber" type="button" id="ex-run-btn">Strip &amp; Save →</button>
               </div>
@@ -1295,7 +1185,7 @@
             <div class="canvas-head">
               <div><h2>Aspect Ratio Cropper</h2><p>Clean center crop for YouTube (16:9), Shorts (9:16), Square (1:1), 4:5, or ID photo.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="ac-run-btn">Crop &amp; Save →</button>
               </div>
             </div>
@@ -1322,7 +1212,7 @@
             <div class="canvas-head">
               <div><h2>Local PDF Compressor</h2><p>Losslessly compress PDF content streams &amp; trim metadata offline.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="pc-run-btn">Compress PDF →</button>
               </div>
             </div>
@@ -1338,7 +1228,7 @@
           <section class="view" id="view-tool-pdf_protect">
             <div class="canvas-head">
               <div><h2>PDF Protect / Unlock</h2><p>Add or remove password protection on PDFs you own.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="wc-head">
@@ -1358,7 +1248,7 @@
             <div class="canvas-head">
               <div><h2>Side-by-Side Diff Checker</h2><p>Compare two drafts or code snippets and see exact line changes.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="td-run-btn">Compare Texts →</button>
               </div>
             </div>
@@ -1376,7 +1266,7 @@
           <section class="view" id="view-tool-snippet_vault">
             <div class="canvas-head">
               <div><h2>Quick Snippet Vault</h2><p>Save reusable replies, addresses, or templates for 1-click copy.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="form-grid" style="grid-template-columns:1fr 2fr auto;">
@@ -1392,7 +1282,7 @@
           <section class="view" id="view-tool-date_countdown">
             <div class="canvas-head">
               <div><h2>Date &amp; Deadline Countdown</h2><p>Calculate exact days remaining or days between any two dates.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="form-grid" style="grid-template-columns:1fr 1fr;">
@@ -1410,7 +1300,7 @@
           <section class="view" id="view-tool-bill_splitter">
             <div class="canvas-head">
               <div><h2>Bill &amp; Expense Splitter</h2><p>Split bills fairly with optional tax/tip in seconds.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
@@ -1429,7 +1319,7 @@
           <section class="view" id="view-tool-regex_tester">
             <div class="canvas-head">
               <div><h2>Visual Regex Tester</h2><p>Test patterns live with presets for emails, URLs, phones, and numbers.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="btn-row">
@@ -1452,7 +1342,7 @@
           <section class="view" id="view-tool-base64_url">
             <div class="canvas-head">
               <div><h2>Base64 / URL Encoder</h2><p>Instant offline encode &amp; decode helper.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="btn-row">
@@ -1474,7 +1364,7 @@
             <div class="canvas-head">
               <div><h2>Folder Size Visualizer</h2><p>See which subfolders and files are taking up the most space.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark" type="button" id="ds-pick-btn">+ Pick Folder</button>
               </div>
             </div>
@@ -1489,7 +1379,7 @@
             <div class="canvas-head">
               <div><h2>Palette Extractor</h2><p>Extract dominant HEX &amp; RGB colors from any image locally.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark" type="button" id="cp-pick-btn">+ Pick Image</button>
               </div>
             </div>
@@ -1504,7 +1394,7 @@
             <div class="canvas-head">
               <div><h2>Markdown to PDF Notes</h2><p>Write or paste Markdown notes, export a clean printable file, then press Ctrl+P → Save as PDF.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-amber" type="button" id="md-export-btn">Export Printable →</button>
               </div>
             </div>
@@ -1519,7 +1409,7 @@
             <div class="canvas-head">
               <div><h2>Batch Text File Replace</h2><p>Find &amp; replace text across multiple .txt / .md / .csv files with preview.</p></div>
               <div class="btn-row">
-                <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+                <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
                 <button class="btn btn-dark btn-sm" type="button" id="br-pick-btn">+ Pick Text Files</button>
                 <button class="btn btn-amber" type="button" id="br-run-btn">Replace All →</button>
               </div>
@@ -1538,7 +1428,7 @@
           <section class="view" id="view-tool-password_gen">
             <div class="canvas-head">
               <div><h2>Offline Password Generator</h2><p>Generate strong random passwords locally using your system's crypto RNG.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="white-card">
               <div class="btn-row">
@@ -1560,7 +1450,7 @@
           <section class="view" id="view-tool-timestamp_cron">
             <div class="canvas-head">
               <div><h2>Timestamp &amp; Cron Helper</h2><p>Convert Unix timestamps ↔ local dates and explain 5-field cron schedules.</p></div>
-              <button class="btn btn-light" type="button" data-go="tools">← Tools</button>
+              <button class="btn btn-light" type="button" data-go="dashboard">← Dashboard</button>
             </div>
             <div class="two-col">
               <div class="white-card">
@@ -1590,6 +1480,7 @@
     <!-- Toast Notification -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="js/tool_icons.js"></script>
     <script src="js/app.js"></script>
     <script src="js/wave2.js"></script>
     <script src="js/wave3.js"></script>

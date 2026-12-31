@@ -100,11 +100,11 @@ TOOLS: list[dict] = [
 ]
 
 CATEGORIES = [
-    "Files & Folders",
-    "Images",
     "PDFs & Docs",
-    "Text Tools",
+    "Images",
+    "Files & Folders",
     "Study & Calc",
+    "Text Tools",
     "Dev & Data",
 ]
 

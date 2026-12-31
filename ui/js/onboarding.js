@@ -193,10 +193,10 @@
       try { api().update_setting("onboarding_completed", true); } catch (e) {}
     }
     if (goTools) {
-      var toolsBtn = document.querySelector('.nav-btn[data-view="tools"]');
+      var toolsBtn = document.querySelector('.nav-btn[data-view="dashboard"]');
       if (toolsBtn) toolsBtn.click();
     } else {
-      var homeBtn = document.querySelector('.nav-btn[data-view="home"]');
+      var homeBtn = document.querySelector('.nav-btn[data-view="dashboard"]');
       if (homeBtn) homeBtn.click();
     }
   }
